@@ -1,0 +1,4 @@
+{"headers":[{"source":"/(.*)","headers":[
+{"key":"Content-Security-Policy","value":"default-src 'self'; connect-src 'self' https://generativelanguage.googleapis.com https://api.tavily.com https://api.open-meteo.com https://geocoding-api.open-meteo.com https://it.wikipedia.org; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'"},
+{"key":"Permissions-Policy","value":"microphone=(self), camera=(self), screen-wake-lock=(self), fullscreen=(self)"},
+{"key":"X-Robots-Tag","value":"noindex"},{"key":"Referrer-Policy","value":"strict-origin-when-cross-origin"}]}]}

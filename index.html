@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Pixel Vintage</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<button id="stage" aria-label="Tocca per parlare"><canvas id="face"></canvas></button>
+<div id="caption" role="status" aria-live="polite"></div>
+
+<div id="desk" hidden><div id="clock"></div><div id="date"></div></div>
+<div id="info"></div>
+
+<div id="cam" hidden><video muted playsinline></video><span></span></div>
+
+<div id="bar">
+  <button id="btnMenu" aria-label="Giochi e traduttore"><svg viewBox="0 0 12 12"><path d="M0 0h5v5H0zM7 0h5v5H7zM0 7h5v5H0zM7 7h5v5H7z"/></svg></button>
+  <button id="btnCam" aria-label="Riconosci un oggetto"><svg viewBox="0 0 12 12"><path d="M0 3h3V2h1V1h4v1h1v1h3v8H0zM4 5v3h1v1h2V8h1V5H7V4H5v1zM5 5h2v3H5z" fill-rule="evenodd"/></svg></button>
+  <button id="btnText" aria-label="Scrivi"><svg viewBox="0 0 12 12"><path d="M0 2h12v8H0zM2 4v1h1V4zm3 0v1h1V4zm3 0v1h1V4zM3 7v1h6V7z" fill-rule="evenodd"/></svg></button>
+  <button id="btnSet" aria-label="Impostazioni"><svg viewBox="0 0 12 12"><path d="M0 2h7V1h2v1h3v1H9v1H7V3H0zM0 6h2V5h2v1h8v1H4v1H2V7H0zM0 10h6V9h2v1h4v1H8v1H6v-1H0z"/></svg></button>
+</div>
+
+<form id="textForm" hidden>
+  <input id="textIn" type="text" autocomplete="off" enterkeyhint="send" placeholder="Scrivi una domanda" aria-label="Scrivi una domanda">
+  <button type="submit">Invia</button>
+</form>
+
+<dialog id="menu">
+  <h1>Giochi e traduttore</h1>
+  <button id="gQuiz" class="second">Quiz</button>
+  <button id="gRiddle" class="second">Indovinelli</button>
+  <button id="gGuess" class="second">Indovina l'oggetto</button>
+  <button id="tText" class="second">Traduci un testo inquadrato</button>
+  <label for="tLang">Traduttore a voce verso</label>
+  <select id="tLang"><option value="en-US">Inglese</option><option value="fr-FR">Francese</option><option value="es-ES">Spagnolo</option><option value="de-DE">Tedesco</option><option value="pt-PT">Portoghese</option><option value="ro-RO">Rumeno</option><option value="uk-UA">Ucraino</option><option value="ar-SA">Arabo</option><option value="zh-CN">Cinese</option><option value="ja-JP">Giapponese</option></select>
+  <button id="tStart" class="second">Avvia il traduttore</button>
+  <div class="actions"><button id="menuClose" class="second">Chiudi</button></div>
+</dialog>
+
+<dialog id="settings">
+  <form id="setForm" method="dialog">
+    <h1>Impostazioni</h1>
+
+    <label for="key">Chiave Gemini</label>
+    <input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="Incolla qui la chiave">
+    <p class="hint">Si crea gratis su <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>. Resta salvata solo su questo telefono.</p>
+    <button type="button" id="testKey" class="second">Prova la chiave</button>
+    <p id="keyMsg" role="status"></p>
+
+    <p id="savedMsg" class="hint" role="status"></p>
+
+    <label for="name">Nome dell'assistente</label>
+    <input id="name" type="text" maxlength="24" autocomplete="off">
+
+    <label for="city">La tua città (facoltativa, per il meteo)</label>
+    <input id="city" type="text" maxlength="60" autocomplete="off">
+
+    <label for="preset">Carattere</label>
+    <select id="preset"></select>
+    <textarea id="persona" aria-label="Descrizione del carattere" rows="3" maxlength="400"></textarea>
+
+    <fieldset>
+      <legend>Colore del volto</legend>
+      <div id="colors"></div>
+    </fieldset>
+
+    <label for="voice">Voce</label>
+    <select id="voice"></select>
+
+    <label for="rate">Velocità della voce</label>
+    <input id="rate" type="range" min="0.7" max="1.5" step="0.05">
+
+    <label class="check"><input id="loop" type="checkbox"> Torna ad ascoltare dopo ogni risposta</label>
+    <label class="check"><input id="halt" type="checkbox"> Fermati quando dico «stop»</label>
+    <label class="check"><input id="wake" type="checkbox"> Rispondi quando ti chiamo per nome</label>
+    <p class="hint">Se attivo, il microfono resta in ascolto finché la pagina è aperta e l'audio passa dal riconoscimento vocale di Chrome. Alcuni telefoni emettono un suono ogni volta che l'ascolto riparte.</p>
+
+    <label class="check"><input id="deskOn" type="checkbox"> Mostra ora e meteo quando non lo uso</label>
+    <div class="pair"><div><label for="from">Dorme dalle</label><input id="from" type="time"></div><div><label for="to">Si sveglia alle</label><input id="to" type="time"></div></div>
+
+    <label class="check"><input id="mem" type="checkbox"> Ricorda quello che gli racconto</label>
+    <p class="hint">I ricordi restano su questo telefono e vengono inviati a Google insieme alle domande.</p>
+    <p id="noFacts" class="hint">Nessun ricordo, per ora.</p>
+    <ul id="facts"></ul>
+    <button type="button" id="forget" class="second">Cancella tutta la memoria</button>
+
+    <label for="lens">Fotocamera per riconoscere gli oggetti</label>
+    <select id="lens"><option value="user">Frontale, dal lato dello schermo</option><option value="environment">Posteriore</option></select>
+
+    <label for="tavily">Chiave Tavily (facoltativa)</label>
+    <input id="tavily" type="password" autocomplete="off" spellcheck="false">
+    <p class="hint">Senza chiave l'assistente usa soprattutto titoli di notizie e Wikipedia. Per ricerche complete sul web crea una chiave gratuita su <a href="https://app.tavily.com" target="_blank" rel="noopener">Tavily</a>.</p>
+
+    <p class="hint">Con il piano gratuito Google può usare le conversazioni per migliorare i suoi prodotti, comprese le foto scattate per riconoscere gli oggetti. Le ricerche vengono inviate a Tavily, Google News e Wikipedia, le città a Open-Meteo. Non dire dati riservati.</p>
+    <div class="actions">
+      <button type="button" id="cancel" class="second">Annulla</button>
+      <button type="submit" id="save">Salva</button>
+    </div>
+  </form>
+</dialog>
+<script src="face.js"></script>
+<script src="camera.js"></script>
+<script src="tools.js"></script>
+<script src="gemini.js"></script>
+<script src="core.js"></script>
+<script src="life.js"></script>
+<script src="app.js"></script>
+<script src="keys.js"></script>
+</body>
+</html>
